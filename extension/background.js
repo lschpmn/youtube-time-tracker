@@ -1,6 +1,7 @@
 const UNLOAD_TIMEOUT = 30 * 60 * 1000;
 const REFRESH_TIME = 15 * 60 * 1000;
 const MAX_RELOADS = 3;
+const PERC_DIFF = 2;
 
 const HOST = 'http://127.0.0.1:50300';
 
@@ -55,9 +56,9 @@ async function main() {
 
     const percentTitle = +result[1];
     const percentServer = videoObj.time / videoObj.duration * 100;
-    const percentDiff = percentServer - percentTitle;
+    const percentDiff = Math.abs(percentServer - percentTitle);
 
-    if (percentDiff > 10) {
+    if (percentDiff > PERC_DIFF) {
       console.log('reload- percent diff', percentDiff, tab.title);
       reloadTab(tab.id, count);
       count++;

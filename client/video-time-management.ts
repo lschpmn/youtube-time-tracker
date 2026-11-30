@@ -138,7 +138,7 @@ class VideoTimeManagement {
       }
     }
 
-    this.player.seekTo(Math.max(this.lastTime, 0.01), true);
+    this.seekTo(this.lastTime);
   }
 
   private async regularCall() {
@@ -147,8 +147,10 @@ class VideoTimeManagement {
     if (this.isPlaying()) {
       const currentTime = this.player.getCurrentTime();
       log(`video playing, recording time: ${currentTime}`);
-      this.socket.emit('set', this.videoId, currentTime, this.videoDuration);
       this.lastTime = currentTime;
+      if (currentTime < this.videoDuration - 5) {
+        this.socket.emit('set', this.videoId, currentTime, this.videoDuration);
+      }
     }
   }
 
@@ -156,7 +158,7 @@ class VideoTimeManagement {
     if (id !== this.videoId) return;
     log(`setting time to ${time}`);
     this.lastTime = time;
-    if (!this.isPlaying()) this.player.seekTo(this.lastTime, true);
+    if (!this.isPlaying()) this.seekTo(this.lastTime);
   }
 
   private reset() {
@@ -170,6 +172,11 @@ class VideoTimeManagement {
   private isPlaying = () => {
     const playerState = this.player.getPlayerState();
     return playerState === 1 || playerState === 3;
+  };
+
+  private seekTo = (time: number) => {
+    if (!this.videoDuration) return;
+    this.player.seekTo(Math.max(time, 0.01), true);
   };
 
   private writePercentToTitle = throttle(() => {

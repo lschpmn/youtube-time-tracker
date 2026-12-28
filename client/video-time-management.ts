@@ -82,7 +82,10 @@ class VideoTimeManagement {
       }
 
       if ([1, 2, 3].includes(state)) {
-        this._timeReady = Math.abs(currentTime - this.lastTime) < 0.1;
+        this._timeReady = Math.abs(currentTime - this.lastTime) < 0.1 ||
+          // sadly needed, as there's videos that wouldn't be able to play otherwise
+          // and I don't want to dump the db to fix it
+          this.videoDuration - this.lastTime < 5;
       }
 
       if (!this.videoDuration) this.videoDuration = this.player.getDuration();
@@ -115,6 +118,11 @@ class VideoTimeManagement {
     });
 
     this.socket.on('time-update', (id: string, time: number) => this.incomingUpdate(id, time));
+
+    document.querySelectorAll('.ytp-chrome-controls').forEach((el) => {
+      // @ts-ignore
+      el.style.opacity = '1';
+    });
   }
 
   private async firstCall() {
@@ -138,7 +146,12 @@ class VideoTimeManagement {
       }
     }
 
-    this.player.seekTo(Math.max(this.lastTime, 0.01), true);
+    const seekTime = Math.min(
+      Math.max(this.lastTime, 0.01),
+      this.videoDuration - 5,
+    )
+
+    this.player.seekTo(seekTime, true);
   }
 
   private async regularCall() {

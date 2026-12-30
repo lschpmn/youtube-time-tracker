@@ -160,8 +160,9 @@ class VideoTimeManagement {
     if (this.isPlaying()) {
       const currentTime = this.player.getCurrentTime();
       log(`video playing, recording time: ${currentTime}`);
-      this.socket.emit('set', this.videoId, currentTime, this.videoDuration);
       this.lastTime = currentTime;
+      if (this.videoDuration - this.lastTime > 5)
+        this.socket.emit('set', this.videoId, currentTime, this.videoDuration);
     }
   }
 
